@@ -1,0 +1,2028 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>CircaPeak</title>
+<meta name="claude:search" content="Daily energy and focus planner. Set your wake and sleep times, caffeine and gym habits to get an hour-by-hour energy curve, then paint a weekly energy heatmap, match tasks to your peak and slump hours, run focus sprints and save profiles. Like a chronotype or circadian rhythm planner.">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F3F6FC;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #FFFFFF;
+      --surface-alt: #EAF0FA;
+      --border: rgba(15, 23, 42, 0.10);
+      --text: #0F172A;
+      --text-muted: #52607A;
+      --primary: #0D9488;
+      --primary-hover: #0F766E;
+      --primary-soft: rgba(13, 148, 136, 0.12);
+      --amber: #E6930A;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --crash: #E11D48;
+      --crash-soft: rgba(225, 29, 72, 0.12);
+      --flow: #4F46E5;
+      --sleep: #DDE4F0;
+      --sleep-text: #64748B;
+      --shadow: 0 22px 50px -18px rgba(15, 23, 42, 0.14);
+      --glow-primary: 0 0 22px rgba(13, 148, 136, 0.25);
+      --radius: 18px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #070913;
+      --surface: rgba(13, 19, 36, 0.78);
+      --surface-solid: #0D1324;
+      --surface-alt: rgba(23, 33, 60, 0.82);
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #F8FAFC;
+      --text-muted: #94A3B8;
+      --primary: #00E5C3;
+      --primary-hover: #00C9AB;
+      --primary-soft: rgba(0, 229, 195, 0.14);
+      --amber: #FFB020;
+      --amber-soft: rgba(255, 176, 32, 0.15);
+      --crash: #FF5C77;
+      --crash-soft: rgba(255, 92, 119, 0.16);
+      --flow: #7C5CFF;
+      --sleep: #121A30;
+      --sleep-text: #64748B;
+      --shadow: 0 26px 65px -18px rgba(0, 0, 0, 0.86);
+      --glow-primary: 0 0 28px rgba(0, 229, 195, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    h1, h2, h3, .display {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      letter-spacing: -0.025em;
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* ==================== HEADER ==================== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 0.7rem 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .brand-name {
+      display: block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .live-compass {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.71rem;
+      color: var(--text-muted);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 8px var(--primary);
+      animation: pulseDot 2.2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      overflow-x: auto;
+      max-width: 100%;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    /* ==================== BUTTONS & CONTROLS ==================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.54rem 0.92rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.83rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    [data-theme="dark"] .btn-primary { color: #071614; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
+    .btn-amber { background: var(--amber); color: #161106; }
+    .btn-amber:hover:not(:disabled) { filter: brightness(1.06); transform: translateY(-1px); }
+    .btn-outline { background: var(--surface); border-color: var(--border); color: var(--text); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn-ghost { background: transparent; color: var(--text-muted); }
+    .btn-ghost:hover:not(:disabled) { background: var(--surface-alt); color: var(--text); }
+    .btn-ghost.active-nav { background: var(--primary-soft); color: var(--primary); }
+    .btn-sm { padding: 0.38rem 0.68rem; font-size: 0.77rem; border-radius: 8px; }
+    .btn-lg { padding: 0.88rem 1.45rem; font-size: 0.96rem; border-radius: 12px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+    }
+    .badge-primary { background: var(--primary-soft); color: var(--primary); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-crash { background: var(--crash-soft); color: var(--crash); }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 0.66rem 0.88rem;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--primary); background: var(--surface); }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* ==================== SPLIT BENTO LANDING & AURORA CANVAS ==================== */
+    .landing-stage {
+      position: relative;
+      min-height: calc(100vh - 60px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.75rem 1.1rem 3rem;
+      overflow: hidden;
+    }
+
+    .aurora-mesh {
+      position: absolute;
+      inset: -15%;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 15% 25%, rgba(0, 229, 195, 0.22), transparent 42%),
+        radial-gradient(circle at 85% 22%, rgba(124, 92, 255, 0.25), transparent 44%),
+        radial-gradient(circle at 50% 85%, rgba(255, 176, 32, 0.16), transparent 45%);
+      filter: blur(44px);
+      animation: auroraDrift 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraDrift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(-2%, 2%, 0) scale(1.05); }
+      100% { transform: translate3d(2%, -2%, 0) scale(1.02); }
+    }
+
+    .chrono-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .landing-bento {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1140px;
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 1.25rem;
+      align-items: stretch;
+    }
+
+    .glass-panel {
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 1.75rem;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.28rem 0.72rem;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-size: clamp(1.85rem, 3.8vw, 2.75rem);
+      line-height: 1.08;
+      margin: 0.75rem 0 0.55rem;
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      margin-bottom: 1.35rem;
+      max-width: 54ch;
+    }
+
+    .param-group {
+      margin-bottom: 1.1rem;
+    }
+
+    .param-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 0.42rem;
+    }
+
+    .pill-select-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.42rem;
+    }
+
+    .pill-choice {
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 0.45rem 0.78rem;
+      border-radius: 10px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      font-family: inherit;
+    }
+    .pill-choice:hover { border-color: var(--primary); }
+    .pill-choice.selected {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Right-hand Live Bio-Card Preview */
+    .preview-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(0, 229, 195, 0.45), rgba(124, 92, 255, 0.3), rgba(255, 176, 32, 0.35));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    .bio-metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+    }
+
+    .bio-tile {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.75rem 0.85rem;
+    }
+    .bio-tile-label { font-size: 0.71rem; color: var(--text-muted); font-weight: 600; }
+    .bio-tile-val { font-family: 'JetBrains Mono', monospace; font-size: 1.02rem; font-weight: 700; margin-top: 0.2rem; }
+
+    /* ==================== WORKSPACE & BENTO CARDS ==================== */
+    .workspace {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 1.35rem 1.1rem 4rem;
+    }
+
+    .card {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.3rem;
+      box-shadow: var(--shadow);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.85rem; }
+
+    .cockpit-top {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .now-card {
+      background: linear-gradient(135deg, var(--primary-soft), var(--surface));
+      border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .sprint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 999px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .day-timeline {
+      display: grid;
+      grid-template-columns: repeat(24, minmax(10px, 1fr));
+      gap: 2px;
+      padding: 0.65rem;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .timeline-slot { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .timeline-bar { width: 100%; height: 24px; border-radius: 4px; }
+    .timeline-task-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text); }
+
+    .template-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.95rem; }
+    .template-chip {
+      border: 1px dashed var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      padding: 0.36rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .template-chip:hover { border-style: solid; border-color: var(--primary); background: var(--primary-soft); }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.82rem 0.95rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      margin-bottom: 0.55rem;
+    }
+    .task-row.warn-mismatch { border-color: var(--crash); background: var(--crash-soft); }
+    .task-row.task-done { opacity: 0.55; }
+    .task-row.task-done .task-title-text { text-decoration: line-through; }
+
+    /* ==================== HEATMAP & CURVE ==================== */
+    .brush-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      padding: 0.8rem;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      margin-bottom: 0.8rem;
+    }
+
+    .brush-group { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+    .brush-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.44rem 0.7rem;
+      border-radius: 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 2px solid transparent;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .brush-btn.selected { border-color: var(--text); transform: translateY(-1px); }
+    .swatch-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; flex-shrink: 0; }
+    .kbd-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      padding: 0.06rem 0.3rem;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.18);
+      color: var(--text-muted);
+    }
+
+    .period-pills { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; margin-bottom: 0.75rem; }
+    .period-pill {
+      padding: 0.32rem 0.66rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .period-pill.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+    .heatmap-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .heatmap-table { width: 100%; min-width: 720px; border-collapse: collapse; table-layout: fixed; }
+    .heatmap-table th {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 0.5rem 0.15rem;
+      text-align: center;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .heatmap-table th.day-col { width: 64px; text-align: left; padding-left: 0.75rem; position: sticky; left: 0; z-index: 5; color: var(--text); cursor: default; }
+    .heatmap-table th.avg-col { width: 56px; border-right: none; color: var(--primary); cursor: default; }
+    .heatmap-table td.day-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.77rem;
+      font-weight: 700;
+      padding: 0.45rem 0.75rem;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      position: sticky;
+      left: 0;
+      z-index: 4;
+    }
+    .heatmap-table td.avg-cell {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-align: center;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      color: var(--primary);
+    }
+    .heat-cell {
+      height: 35px;
+      text-align: center;
+      vertical-align: middle;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.71rem;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .lvl-4 { background: var(--primary); color: #FFFFFF; }
+    [data-theme="dark"] .lvl-4 { color: #071613; }
+    .lvl-3 { background: var(--flow); color: #FFFFFF; }
+    .lvl-2 { background: var(--amber-soft); color: var(--amber); }
+    .lvl-1 { background: var(--crash-soft); color: var(--crash); }
+    .lvl-0 { background: var(--sleep); color: var(--sleep-text); }
+
+    .golden-hour-hdr { background: var(--amber-soft) !important; color: var(--amber) !important; border-bottom: 2px solid var(--amber) !important; }
+    .now-hour-hdr { box-shadow: inset 0 3px 0 var(--primary); }
+
+    .curve-shell { position: relative; width: 100%; overflow-x: auto; }
+    .curve-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.5rem 0.7rem;
+      font-size: 0.75rem;
+      box-shadow: var(--shadow);
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      z-index: 90;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      font-size: 0.84rem;
+      font-weight: 600;
+      max-width: 340px;
+    }
+
+    @media (max-width: 960px) {
+      .landing-bento, .cockpit-top { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .glass-panel { padding: 1.25rem; }
+      .card { padding: 1.05rem; }
+    }
+  </style>
+
+<div id="circa-root">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header>
+    <div class="nav-inner">
+      <div class="brand" onclick="switchView('landing')" title="Calibrate your rhythm">
+        <svg width="36" height="36" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect width="40" height="40" rx="11" fill="var(--primary)" />
+          <path d="M 8 23 A 12 12 0 1 1 32 23" stroke="var(--amber)" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 3" />
+          <path d="M 7 26 C 12 26, 14 11, 20 11 C 25 11, 26 23, 30 19 C 32 17, 33 21, 34 23" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" fill="none" />
+          <circle cx="20" cy="11" r="3.4" fill="var(--amber)" stroke="var(--primary)" stroke-width="1.2" />
+        </svg>
+        <div>
+          <span class="brand-name">CircaPeak</span>
+          <span class="live-compass mono">
+            <span class="live-dot"></span>
+            <span id="compassLabel">Detecting energy…</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="nav-tabs">
+        <span id="sprintHeaderPill" class="sprint-pill hidden" onclick="stopFocusSprint()" title="Click to stop sprint">⏱ 25:00</span>
+        <button class="btn btn-ghost btn-sm active-nav" id="nav-landing" onclick="switchView('landing')">1. Calibrate</button>
+        <button class="btn btn-ghost btn-sm" id="nav-cockpit" onclick="switchView('cockpit')">2. Today’s Cockpit</button>
+        <button class="btn btn-ghost btn-sm" id="nav-weekly" onclick="switchView('weekly')">3. Weekly Map &amp; Profiles (<span id="profileCountBadge">0</span>)</button>
+        <button class="btn btn-outline btn-sm" id="themeToggleBtn" onclick="toggleTheme()">Light Mode</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW 1: SPLIT BENTO LANDING (REAL-LIFE PARAMETERS) ==================== -->
+  <section id="view-landing" class="landing-stage">
+    <div class="aurora-mesh"></div>
+    <canvas id="chronoCanvas" class="chrono-canvas" aria-hidden="true"></canvas>
+
+    <div class="landing-bento">
+      <!-- Left: Interactive Controls -->
+      <div class="glass-panel">
+        <span class="hero-eyebrow">Built for Peak Days, Not Burnout</span>
+        <h1 class="hero-title">Work with your brain’s clock, not against it.</h1>
+        <p class="hero-sub">
+          Dial in when you wake up, when you cut off caffeine, and how you're working today—get an instant energy blueprint you can actually follow.
+        </p>
+
+        <!-- Wake & Sleep Sliders -->
+        <div class="grid-2" style="margin-bottom:0.65rem;">
+          <div class="param-group">
+            <div class="param-header">
+              <span>Wake Up</span>
+              <span class="mono" style="color:var(--primary);" id="wakeValLabel">07:00</span>
+            </div>
+            <input type="range" id="wakeSlider" min="5" max="11" step="1" value="7" oninput="onLandingParamChange()" />
+          </div>
+
+          <div class="param-group">
+            <div class="param-header">
+              <span>Lights Out</span>
+              <span class="mono" style="color:var(--flow);" id="sleepValLabel">23:00</span>
+            </div>
+            <input type="range" id="sleepSlider" min="21" max="26" step="1" value="23" oninput="onLandingParamChange()" />
+          </div>
+        </div>
+
+        <!-- Caffeine Cutoff -->
+        <div class="param-group">
+          <div class="param-header">
+            <span>Last Coffee / Caffeine</span>
+            <span class="mono" style="color:var(--amber);" id="caffeineNote">Clean sleep window</span>
+          </div>
+          <div class="pill-select-row" id="caffeinePills">
+            <button type="button" class="pill-choice" data-caf="none" onclick="setParam('caffeine', 'none')">No Caffeine</button>
+            <button type="button" class="pill-choice selected" data-caf="13" onclick="setParam('caffeine', '13')">Before 1 PM</button>
+            <button type="button" class="pill-choice" data-caf="15" onclick="setParam('caffeine', '15')">2–3 PM Boost</button>
+            <button type="button" class="pill-choice" data-caf="17" onclick="setParam('caffeine', '17')">Late (5 PM+)</button>
+          </div>
+        </div>
+
+        <!-- Today's Mode -->
+        <div class="param-group">
+          <div class="param-header">
+            <span>Today’s Vibe</span>
+          </div>
+          <div class="pill-select-row" id="vibePills">
+            <button type="button" class="pill-choice selected" data-vibe="ship" onclick="setParam('vibe', 'ship')">🚀 Deep Build / Ship</button>
+            <button type="button" class="pill-choice" data-vibe="study" onclick="setParam('vibe', 'study')">🧠 Study / Prep</button>
+            <button type="button" class="pill-choice" data-vibe="collab" onclick="setParam('vibe', 'collab')">🤝 Meetings &amp; Syncs</button>
+            <button type="button" class="pill-choice" data-vibe="chill" onclick="setParam('vibe', 'chill')">🔋 Low-Stress Recovery</button>
+          </div>
+        </div>
+
+        <!-- Workout Window -->
+        <div class="param-group" style="margin-bottom:1.25rem;">
+          <div class="param-header">
+            <span>Gym / Movement Slot</span>
+          </div>
+          <div class="pill-select-row" id="gymPills">
+            <button type="button" class="pill-choice" data-gym="morning" onclick="setParam('gym', 'morning')">Morning</button>
+            <button type="button" class="pill-choice" data-gym="midday" onclick="setParam('gym', 'midday')">Lunch Reset</button>
+            <button type="button" class="pill-choice selected" data-gym="evening" onclick="setParam('gym', 'evening')">After Work</button>
+            <button type="button" class="pill-choice" data-gym="rest" onclick="setParam('gym', 'rest')">Rest Day</button>
+          </div>
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; padding-top:1rem; border-top:1px solid var(--border);">
+          <button class="btn btn-ghost btn-sm" onclick="switchView('weekly')">Open 24×7 Heatmap</button>
+          <button class="btn btn-primary btn-lg" onclick="applyLandingToCockpit()">Build Today’s Plan →</button>
+        </div>
+      </div>
+
+      <!-- Right: Live Bio-Card Preview -->
+      <div class="glass-panel preview-card">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <span class="badge badge-primary">Live Daily Forecast</span>
+            <span class="mono" style="font-size:0.74rem; color:var(--text-muted);" id="previewSleepBadge">8h Sleep · Balanced</span>
+          </div>
+          <h2 style="font-size:1.35rem;" id="previewTitle">Your Peak &amp; Slump Map</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0.2rem;" id="previewSummary">
+            Updates live as you tweak wake time, caffeine, and gym slot.
+          </p>
+        </div>
+
+        <!-- Live Mini SVG Curve -->
+        <div id="landingMiniCurve" style="width:100%;"></div>
+
+        <!-- 4 Real-World Metric Tiles -->
+        <div class="bio-metrics-grid">
+          <div class="bio-tile">
+            <div class="bio-tile-label">🔥 Golden Deep-Work</div>
+            <div class="bio-tile-val" style="color:var(--primary);" id="prevPeakSlot">09:00 – 12:00</div>
+          </div>
+          <div class="bio-tile">
+            <div class="bio-tile-label">🪫 Afternoon Dip</div>
+            <div class="bio-tile-val" style="color:var(--crash);" id="prevCrashSlot">14:00 – 15:00</div>
+          </div>
+          <div class="bio-tile">
+            <div class="bio-tile-label">☕ Caffeine Cutoff</div>
+            <div class="bio-tile-val" style="color:var(--amber);" id="prevCafSlot">13:00 Max</div>
+          </div>
+          <div class="bio-tile">
+            <div class="bio-tile-label">🏋️ Best Movement</div>
+            <div class="bio-tile-val" style="color:var(--flow);" id="prevGymSlot">17:30 – 18:30</div>
+          </div>
+        </div>
+
+        <div class="mono" style="font-size:0.73rem; color:var(--text-muted); padding-top:0.4rem; border-top:1px solid var(--border);">
+          Tip: Drag the sliders on the left to watch your energy curve &amp; slump shift in real time.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: TODAY'S COCKPIT (ACTION + TASK SCHEDULER) ==================== -->
+  <section id="view-cockpit" class="workspace hidden">
+    <!-- Top Bento Row: Right Now Action + 24H Timeline -->
+    <div class="cockpit-top">
+      <div class="card now-card">
+        <div>
+          <span class="badge badge-primary" id="cockpitNowBadge">RIGHT NOW</span>
+          <h2 style="font-size:1.35rem; margin-top:0.4rem;" id="cockpitNowTitle">Peak Deep-Focus Window</h2>
+          <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0.25rem;" id="cockpitNowAdvice">
+            Tackle your hardest problem now before your afternoon dip hits.
+          </p>
+        </div>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="startFocusSprint('Deep Sprint', 25)">⏱ Start 25m Sprint</button>
+          <button class="btn btn-outline btn-sm" onclick="startFocusSprint('Deep Block', 50)">⏱ 50m Block</button>
+          <button class="btn btn-ghost btn-sm" onclick="switchView('weekly')">Tweak Heatmap</button>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:0.8rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <div>
+            <span class="mono" style="font-size:0.72rem; color:var(--text-muted);" id="blueprintDayLabel">TODAY'S ENERGY STRIP</span>
+            <h3 style="font-size:1.25rem;">Schedule Alignment: <span class="mono" id="alignmentScoreDisplay" style="color:var(--primary);">100%</span></h3>
+          </div>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            <select id="matcherTargetDay" onchange="renderTaskBlueprint()" style="width:auto; padding:0.38rem 0.65rem; font-size:0.78rem;">
+              <option value="0">Mon</option>
+              <option value="1">Tue</option>
+              <option value="2">Wed</option>
+              <option value="3">Thu</option>
+              <option value="4">Fri</option>
+              <option value="5">Sat</option>
+              <option value="6">Sun</option>
+            </select>
+            <label style="display:flex; align-items:center; gap:0.35rem; font-size:0.78rem; color:var(--text-muted); cursor:pointer;" title="When planning today, only use hours that have not passed">
+              <input type="checkbox" id="matcherSkipPast" checked onchange="renderTaskBlueprint()" style="accent-color:var(--primary);" /> Skip past hours
+            </label>
+            <button class="btn btn-outline btn-sm" onclick="exportScheduleICS()">📅 .ICS</button>
+            <button class="btn btn-amber btn-sm" onclick="copyScheduleBlueprint()">Copy</button>
+          </div>
+        </div>
+
+        <div id="exportPanel" class="hidden">
+          <div class="mono" id="exportPanelLabel" style="font-size:0.72rem; color:var(--text-muted); margin-bottom:0.3rem;"></div>
+          <textarea id="exportPanelText" readonly rows="6" aria-label="Text to copy" style="width:100%; font-family:var(--mono, monospace); font-size:0.78rem;"></textarea>
+        </div>
+        <div class="day-timeline" id="dayTimelineStrip"></div>
+        <div class="mono" style="display:flex; justify-content:space-between; font-size:0.68rem; color:var(--text-muted);">
+          <span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Split: Task Quick-Add + Auto-Aligned Schedule -->
+    <div class="grid-2" style="align-items:start;">
+      <div class="card">
+        <span class="badge badge-amber">1-Tap Task Stack</span>
+        <h3 style="font-size:1.25rem; margin:0.35rem 0 0.75rem;">What’s on your plate today?</h3>
+
+        <div class="template-chips">
+          <button type="button" class="template-chip" onclick="addQuickTemplate('Deep Build / Coding', 'deep', 2)">+ Deep Build (2h)</button>
+          <button type="button" class="template-chip" onclick="addQuickTemplate('Study / Skill Prep', 'deep', 1)">+ Study (1h)</button>
+          <button type="button" class="template-chip" onclick="addQuickTemplate('Team Sync & PRs', 'flow', 1)">+ Syncs (1h)</button>
+          <button type="button" class="template-chip" onclick="addQuickTemplate('Gym / Run', 'flow', 1)">+ Gym (1h)</button>
+          <button type="button" class="template-chip" onclick="addQuickTemplate('Inbox & Life Admin', 'admin', 1)">+ Admin (1h)</button>
+        </div>
+
+        <div style="margin-bottom:0.8rem;">
+          <input type="text" id="taskTitleInput" placeholder="Custom task (e.g., Launch landing page, Pay rent)…"
+                 onkeydown="if(event.key==='Enter'){event.preventDefault(); addTaskItem();}" />
+        </div>
+
+        <div class="grid-2" style="margin-bottom:0.85rem;">
+          <select id="taskLoadSelect">
+            <option value="deep">🔥 Deep Focus (Peak 4)</option>
+            <option value="flow">⚡ Steady Flow (Level 3+)</option>
+            <option value="admin">📥 Light Admin (Level 2)</option>
+          </select>
+          <select id="taskDurationSelect">
+            <option value="1">1 Hour</option>
+            <option value="2" selected>2 Hours</option>
+            <option value="3">3 Hours</option>
+          </select>
+        </div>
+
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="addTaskItem()">+ Add &amp; Auto-Place</button>
+          <button class="btn btn-ghost btn-sm" onclick="loadSampleTasks()">Reset to Sample Day</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem;">
+          <h3 style="font-size:1.25rem;">Your Energy-Aligned Schedule</h3>
+          <span class="mono" style="font-size:0.74rem; color:var(--text-muted);" id="tasksDoneSummary">0/0 done</span>
+        </div>
+
+        <div id="fatigueBanner" class="hidden" style="padding:0.65rem 0.85rem; border-radius:10px; background:var(--amber-soft); color:var(--amber); font-size:0.8rem; font-weight:600; margin-bottom:0.85rem;"></div>
+        <div id="blueprintTasksList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: WEEKLY 24x7 HEATMAP, CURVE & SAVED PROFILES ==================== -->
+  <section id="view-weekly" class="workspace hidden">
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; margin-bottom:1rem;">
+      <div>
+        <span class="badge badge-primary" id="studioProfileHeading">My Peak Week</span>
+        <h2 style="font-size:1.5rem; margin-top:0.2rem;">Weekly Energy Map &amp; Saved Profiles</h2>
+      </div>
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" id="undoBtn" onclick="undoHeatmapEdit()" disabled title="Ctrl+Z">↶ Undo</button>
+        <button class="btn btn-outline btn-sm" onclick="copyMondayToWeekdays()">Copy Mon → Weekdays</button>
+        <button class="btn btn-primary btn-sm" onclick="saveCurrentProfile()">Save Profile</button>
+      </div>
+    </div>
+
+    <!-- 4 Insight Cards -->
+    <div class="grid-4" style="margin-bottom:1.1rem;">
+      <div class="card" style="padding:0.95rem 1.05rem;">
+        <span class="badge badge-amber">Golden 3H Window</span>
+        <div class="mono" style="font-size:1.15rem; font-weight:700; margin-top:0.35rem;" id="insightGoldenWindow">09:00 – 12:00</div>
+        <div style="font-size:0.76rem; color:var(--text-muted);" id="insightGoldenMeta">Strongest: Tue, Wed</div>
+      </div>
+      <div class="card" style="padding:0.95rem 1.05rem;">
+        <span class="badge badge-primary">Secondary Flow</span>
+        <div class="mono" style="font-size:1.15rem; font-weight:700; margin-top:0.35rem;" id="insightFlowWindow">16:00 – 18:00</div>
+        <div style="font-size:0.76rem; color:var(--text-muted);">Best for syncs &amp; reviews</div>
+      </div>
+      <div class="card" style="padding:0.95rem 1.05rem;">
+        <span class="badge badge-crash">Crash Zone</span>
+        <div class="mono" style="font-size:1.15rem; font-weight:700; margin-top:0.35rem;" id="insightCrashWindow">14:00 – 15:00</div>
+        <div style="font-size:0.76rem; color:var(--text-muted);">Take a break or do admin</div>
+      </div>
+      <div class="card" style="padding:0.95rem 1.05rem;">
+        <span class="badge badge-primary">Weekly Consistency</span>
+        <div class="mono" style="font-size:1.15rem; font-weight:700; margin-top:0.35rem;" id="insightConsistency">88% Aligned</div>
+        <div style="font-size:0.76rem; color:var(--text-muted);" id="insightConsistencyMeta">Weekend drift: 0.8h</div>
+      </div>
+    </div>
+
+    <!-- 24x7 Heatmap -->
+    <div class="card" style="margin-bottom:1.15rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+        <p style="font-size:0.8rem; color:var(--text-muted);">
+          Paint cells or press keys <code>4</code>–<code>0</code>. Click an hour header (e.g. <code>09</code>) to paint Mon–Fri together.
+        </p>
+        <button class="btn btn-outline btn-sm" id="tapCycleToggleBtn" onclick="toggleTapCycleMode()">Mode: Paint Brush</button>
+      </div>
+
+      <div class="brush-toolbar">
+        <div class="brush-group" id="brushButtonsContainer"></div>
+        <div class="mono" style="font-size:0.74rem; color:var(--text-muted);">
+          Active: <strong id="activeBrushLabel" style="color:var(--text);">Peak Deep-Focus (4)</strong>
+        </div>
+      </div>
+
+      <div class="period-pills">
+        <button class="period-pill active" data-period="all" onclick="setHeatmapPeriod('all')">Full 24h</button>
+        <button class="period-pill" data-period="morning" onclick="setHeatmapPeriod('morning')">Morning (05–12)</button>
+        <button class="period-pill" data-period="afternoon" onclick="setHeatmapPeriod('afternoon')">Afternoon (12–18)</button>
+        <button class="period-pill" data-period="evening" onclick="setHeatmapPeriod('evening')">Evening (18–23)</button>
+      </div>
+
+      <div class="heatmap-wrapper">
+        <table class="heatmap-table" id="heatmapTable"></table>
+      </div>
+    </div>
+
+    <!-- Interactive Curve -->
+    <div class="card" style="margin-bottom:1.15rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+        <h3 style="font-size:1.15rem;">24-Hour Energy Curve (Hover or tap points)</h3>
+        <button class="btn btn-outline btn-sm" id="curveCompareBtn" onclick="toggleCurveCompare()">Weekday vs. Weekend: OFF</button>
+      </div>
+      <div class="curve-shell" id="curveShell">
+        <div id="circadianCurveContainer"></div>
+        <div id="curveTooltip" class="curve-tooltip hidden"></div>
+      </div>
+    </div>
+
+    <!-- Saved Profiles Vault -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-bottom:1rem;">
+        <div>
+          <h3 style="font-size:1.2rem;">Saved Profiles &amp; Backups</h3>
+          <p style="font-size:0.8rem; color:var(--text-muted);">Save different workweeks (e.g., Crunch Week vs. Recovery) or export JSON.</p>
+        </div>
+        <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="exportProfilesJSON()">⬇ Export JSON</button>
+          <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+            ⬆ Import JSON
+            <input type="file" accept=".json" class="hidden" onchange="importProfilesJSON(event)" />
+          </label>
+        </div>
+      </div>
+      <div class="grid-3" id="savedProfilesGrid"></div>
+    </div>
+  </section>
+
+  <div id="toastBanner" class="toast hidden"></div>
+
+  <script>
+    const LS = {
+      get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    };
+
+    const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const FULL_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+    const ENERGY_LEVELS = [
+      { level: 4, name: 'Peak Focus', short: '4', swatch: 'var(--primary)', advice: 'Tackle your hardest deep work or coding right now.' },
+      { level: 3, name: 'Steady Flow', short: '3', swatch: 'var(--flow)', advice: 'Great for meetings, reviews, writing, or gym.' },
+      { level: 2, name: 'Low-Gear', short: '2', swatch: 'var(--amber)', advice: 'Clear inbox, chores, and light admin.' },
+      { level: 1, name: 'Slump / Dip', short: '1', swatch: 'var(--crash)', advice: 'Step outside for 10m, hydrate, or take a breather.' },
+      { level: 0, name: 'Sleep / Rest', short: '0', swatch: 'var(--sleep)', advice: 'Wind down—protect tomorrow’s peak.' }
+    ];
+
+    const PERIOD_RANGES = { all: [0, 23], morning: [5, 12], afternoon: [12, 18], evening: [18, 23] };
+
+    const STORAGE_KEYS = {
+      THEME: 'circapeak_theme_v2',
+      ACTIVE: 'circapeak_active_v2',
+      PROFILES: 'circapeak_profiles_v2',
+      TASKS: 'circapeak_tasks_v2'
+    };
+
+    let state = {
+      profileName: 'My Peak Week',
+      wakeHour: 7,
+      sleepHour: 23,
+      caffeine: '13',
+      vibe: 'ship',
+      gym: 'evening',
+      grid: [],
+      undoStack: [],
+      activeBrush: 4,
+      heatmapPeriod: 'all',
+      tapCycleMode: false,
+      isPainting: false,
+      compareWeekend: false,
+      tasks: [
+        { id: 't1', title: 'Deep Build / Core Project', load: 'deep', duration: 2, done: false },
+        { id: 't2', title: 'Team Sync & Code Reviews', load: 'flow', duration: 1, done: false },
+        { id: 't3', title: 'Inbox Zero & Life Admin', load: 'admin', duration: 1, done: false }
+      ]
+    };
+
+    let sprintTimerId = null;
+    let sprintRemainingSec = 0;
+
+    // ==================== DYNAMIC BIO-CURVE GENERATOR FROM REAL-LIFE PARAMS ====================
+    function synthesizeDayCurve(wake, sleepRaw, caffeine, vibe, gym, isWeekend) {
+      const w = isWeekend ? Math.min(12, wake + 1) : wake;
+      const s = (isWeekend ? sleepRaw + 1 : sleepRaw) % 24;
+      const arr = Array(24).fill(0);
+
+      for (let h = 0; h < 24; h++) {
+        // Check awake window
+        const awake = w < (s === 0 ? 24 : s)
+          ? (h >= w && h < (s === 0 ? 24 : s))
+          : (h >= w || h < s);
+        if (!awake) {
+          arr[h] = 0;
+          continue;
+        }
+
+        const hrsAwake = (h - w + 24) % 24;
+        let energy = 2;
+
+        // Natural circadian wave: peak 2-5h after wake, dip ~7-8h after wake, second wind ~10-12h
+        if (hrsAwake === 0) energy = 2;
+        else if (hrsAwake === 1) energy = 3;
+        else if (hrsAwake >= 2 && hrsAwake <= 4) energy = vibe === 'chill' ? 3 : 4;
+        else if (hrsAwake >= 5 && hrsAwake <= 6) energy = 3;
+        else if (hrsAwake === 7) energy = 1; // Afternoon dip
+        else if (hrsAwake >= 8 && hrsAwake <= 11) energy = vibe === 'collab' ? 3 : 3;
+        else if (hrsAwake >= 12 && hrsAwake <= 14) energy = 2;
+        else energy = 1;
+
+        // Caffeine effect
+        if (caffeine === '15' && (h === 15 || h === 16)) energy = Math.min(4, energy + 1);
+        if (caffeine === '17' && (h >= 17 && h <= 20)) energy = Math.min(4, energy + 1);
+
+        // Gym effect
+        if (gym === 'morning' && h === w + 1) energy = 3;
+        if (gym === 'midday' && h === w + 6) energy = 3;
+        if (gym === 'evening' && h === w + 10) energy = 3;
+
+        // Vibe adjustment
+        if (vibe === 'study' && hrsAwake >= 9 && hrsAwake <= 11) energy = 4;
+
+        arr[h] = Math.max(1, Math.min(4, energy));
+      }
+      return arr;
+    }
+
+    function buildGridFromParams() {
+      const grid = [];
+      for (let d = 0; d < 7; d++) {
+        grid.push(synthesizeDayCurve(state.wakeHour, state.sleepHour, state.caffeine, state.vibe, state.gym, d >= 5));
+      }
+      return grid;
+    }
+
+    // ==================== INITIALIZATION ====================
+    function init() {
+      initTheme();
+      loadPersistedData();
+      syncLandingUI();
+      onLandingParamChange(false);
+      renderBrushToolbar();
+      updateSavedProfileCount();
+      updateLiveCompass();
+      setInterval(updateLiveCompass, 60000);
+
+      const todayIdx = (new Date().getDay() + 6) % 7;
+      document.getElementById('matcherTargetDay').value = String(todayIdx);
+
+      window.addEventListener('pointerup', () => {
+        if (state.isPainting) {
+          state.isPainting = false;
+          persistActiveState();
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const inWeekly = !document.getElementById('view-weekly').classList.contains('hidden');
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && inWeekly) {
+          e.preventDefault();
+          undoHeatmapEdit();
+        } else if (inWeekly && ['0', '1', '2', '3', '4'].includes(e.key)) {
+          selectBrush(parseInt(e.key, 10));
+        }
+      });
+    }
+
+    function initTheme() {
+      const saved = LS.get(STORAGE_KEYS.THEME) || 'dark';
+      document.documentElement.setAttribute('data-theme', saved);
+      document.getElementById('themeToggleBtn').textContent = saved === 'dark' ? 'Light Mode' : 'Dark Mode';
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      LS.set(STORAGE_KEYS.THEME, next);
+      document.getElementById('themeToggleBtn').textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+      renderLandingMiniCurve();
+      if (!document.getElementById('view-weekly').classList.contains('hidden')) renderCircadianCurve();
+    }
+
+    function formatHour(h) {
+      const n = ((h % 24) + 24) % 24;
+      return `${String(n).padStart(2, '0')}:00`;
+    }
+
+    function loadPersistedData() {
+      try {
+        const active = JSON.parse(LS.get(STORAGE_KEYS.ACTIVE));
+        if (active && Array.isArray(active.grid) && active.grid.length === 7) {
+          state = { ...state, ...active };
+        } else {
+          state.grid = buildGridFromParams();
+        }
+        const savedTasks = JSON.parse(LS.get(STORAGE_KEYS.TASKS));
+        if (Array.isArray(savedTasks) && savedTasks.length > 0) state.tasks = savedTasks;
+      } catch {
+        state.grid = buildGridFromParams();
+      }
+    }
+
+    function persistActiveState() {
+      try {
+        LS.set(STORAGE_KEYS.ACTIVE, JSON.stringify({
+          profileName: state.profileName,
+          wakeHour: state.wakeHour,
+          sleepHour: state.sleepHour,
+          caffeine: state.caffeine,
+          vibe: state.vibe,
+          gym: state.gym,
+          grid: state.grid
+        }));
+      } catch {}
+      updateLiveCompass();
+    }
+
+    function persistTasks() {
+      try { LS.set(STORAGE_KEYS.TASKS, JSON.stringify(state.tasks)); } catch {}
+    }
+
+    // ==================== LANDING LIVE INTERACTION ====================
+    function syncLandingUI() {
+      document.getElementById('wakeSlider').value = String(state.wakeHour);
+      document.getElementById('sleepSlider').value = String(state.sleepHour >= 21 ? state.sleepHour : state.sleepHour + 24);
+
+      document.querySelectorAll('#caffeinePills .pill-choice').forEach(b => b.classList.toggle('selected', b.dataset.caf === state.caffeine));
+      document.querySelectorAll('#vibePills .pill-choice').forEach(b => b.classList.toggle('selected', b.dataset.vibe === state.vibe));
+      document.querySelectorAll('#gymPills .pill-choice').forEach(b => b.classList.toggle('selected', b.dataset.gym === state.gym));
+    }
+
+    function setParam(key, val) {
+      state[key] = val;
+      syncLandingUI();
+      onLandingParamChange(true);
+    }
+
+    function onLandingParamChange(recomputeGrid = true) {
+      const wake = parseInt(document.getElementById('wakeSlider').value, 10);
+      const sleepRaw = parseInt(document.getElementById('sleepSlider').value, 10);
+      state.wakeHour = wake;
+      state.sleepHour = sleepRaw;
+
+      document.getElementById('wakeValLabel').textContent = formatHour(wake);
+      document.getElementById('sleepValLabel').textContent = formatHour(sleepRaw);
+
+      const sleepHrs = (wake - (sleepRaw % 24) + 24) % 24 || 24;
+      const sleepQuality = sleepHrs >= 7 ? 'Optimal' : 'Sleep Debt';
+      document.getElementById('previewSleepBadge').textContent = `${sleepHrs}h Sleep · ${sleepQuality}`;
+
+      const cafNote = state.caffeine === '17' ? 'Warning: may delay sleep' : state.caffeine === 'none' ? 'Zero crash risk' : 'Clean sleep window';
+      document.getElementById('caffeineNote').textContent = cafNote;
+
+      const previewCurve = synthesizeDayCurve(wake, sleepRaw, state.caffeine, state.vibe, state.gym, false);
+      if (recomputeGrid) {
+        state.grid = buildGridFromParams();
+        persistActiveState();
+      }
+
+      // Compute preview slots
+      let bestStart = wake + 2;
+      let bestSum = -1;
+      for (let h = 0; h < 24; h++) {
+        const s = previewCurve[h] + previewCurve[(h + 1) % 24] + previewCurve[(h + 2) % 24];
+        if (s > bestSum) { bestSum = s; bestStart = h; }
+      }
+      let crashH = (wake + 7) % 24;
+      let low = 99;
+      for (let h = 0; h < 24; h++) {
+        if (previewCurve[h] > 0 && previewCurve[h] < low) { low = previewCurve[h]; crashH = h; }
+      }
+
+      document.getElementById('prevPeakSlot').textContent = `${formatHour(bestStart)} – ${formatHour(bestStart + 3)}`;
+      document.getElementById('prevCrashSlot').textContent = `${formatHour(crashH)} – ${formatHour(crashH + 1)}`;
+
+      const cutoffHour = ((sleepRaw % 24) - 9 + 24) % 24;
+      document.getElementById('prevCafSlot').textContent = state.caffeine === 'none' ? 'Zero' : `${formatHour(cutoffHour)} Max`;
+
+      const gymMap = {
+        morning: `${formatHour(wake + 1)} – ${formatHour(wake + 2)}`,
+        midday: `${formatHour(wake + 6)} – ${formatHour(wake + 7)}`,
+        evening: `${formatHour(wake + 10)} – ${formatHour(wake + 11)}`,
+        rest: 'Walk / Stretch'
+      };
+      document.getElementById('prevGymSlot').textContent = gymMap[state.gym] || '17:30';
+
+      renderLandingMiniCurve(previewCurve, bestStart, crashH);
+    }
+
+    function renderLandingMiniCurve(curveArg, peakStartArg, crashArg) {
+      const curve = curveArg || synthesizeDayCurve(state.wakeHour, state.sleepHour, state.caffeine, state.vibe, state.gym, false);
+      const container = document.getElementById('landingMiniCurve');
+      const W = 420, H = 120, padX = 14, padY = 16;
+      const plotW = W - padX * 2, plotH = H - padY * 2;
+      const xAt = (h) => padX + (h / 23) * plotW;
+      const yAt = (v) => padY + plotH - (v / 4) * plotH;
+
+      const pts = curve.map((v, h) => ({ x: xAt(h), y: yAt(v) }));
+      const path = buildSmoothSplinePath(pts);
+      const area = `${path} L ${xAt(23).toFixed(1)},${yAt(0).toFixed(1)} L ${xAt(0).toFixed(1)},${yAt(0).toFixed(1)} Z`;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">`;
+      if (peakStartArg !== undefined) {
+        for (let i = 0; i < 3; i++) {
+          const hx = xAt((peakStartArg + i) % 24) - plotW / 46;
+          svg += `<rect x="${Math.max(padX, hx)}" y="${padY}" width="${plotW / 23}" height="${plotH}" fill="var(--primary)" fill-opacity="0.13" rx="3" />`;
+        }
+      }
+      if (crashArg !== undefined) {
+        const cx = xAt(crashArg);
+        svg += `<line x1="${cx}" y1="${padY}" x2="${cx}" y2="${padY + plotH}" stroke="var(--crash)" stroke-dasharray="3 3" stroke-width="1.3" />`;
+      }
+      svg += `<path d="${area}" fill="var(--primary)" fill-opacity="0.16" />`;
+      svg += `<path d="${path}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" />`;
+      [0, 6, 12, 18, 23].forEach(h => {
+        svg += `<text x="${xAt(h)}" y="${H - 2}" font-family="JetBrains Mono, monospace" font-size="9" fill="var(--text-muted)" text-anchor="middle">${String(h).padStart(2, '0')}</text>`;
+      });
+      svg += `</svg>`;
+      container.innerHTML = svg;
+    }
+
+    function applyLandingToCockpit() {
+      state.grid = buildGridFromParams();
+      persistActiveState();
+      switchView('cockpit');
+      showToast('Daily energy map locked in!');
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchView(viewName) {
+      ['landing', 'cockpit', 'weekly'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+        document.getElementById(`nav-${v}`).classList.remove('active-nav');
+      });
+      document.getElementById(`view-${viewName}`).classList.remove('hidden');
+      document.getElementById(`nav-${viewName}`).classList.add('active-nav');
+
+      if (viewName === 'cockpit') {
+        updateLiveCompass();
+        renderTaskBlueprint();
+      }
+      if (viewName === 'weekly') {
+        renderStudio();
+        renderSavedProfiles();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateLiveCompass() {
+      const now = new Date();
+      const dayIdx = (now.getDay() + 6) % 7;
+      const hour = now.getHours();
+      const lvl = state.grid?.[dayIdx]?.[hour] ?? 2;
+      const info = ENERGY_LEVELS.find(e => e.level === lvl) || ENERGY_LEVELS[2];
+
+      document.getElementById('compassLabel').textContent = `Now ${formatHour(hour)} · ${info.name} (${lvl}/4)`;
+      document.getElementById('cockpitNowBadge').textContent = `RIGHT NOW · ${FULL_DAYS[dayIdx].toUpperCase()} ${formatHour(hour)}`;
+      document.getElementById('cockpitNowTitle').textContent = `${info.name} (${lvl}/4)`;
+      document.getElementById('cockpitNowAdvice').textContent = info.advice;
+    }
+
+    // ==================== FOCUS SPRINT TIMER ====================
+    function startTaskSprintById(id, mins) {
+      const t = state.tasks.find(x => x.id === id);
+      startFocusSprint(t ? t.title : 'Focus Block', mins);
+    }
+
+    let sprintEndAt = 0;
+    function startFocusSprint(title, mins) {
+      stopFocusSprint(false);
+      sprintEndAt = Date.now() + mins * 60000;
+      sprintRemainingSec = mins * 60;
+      const pill = document.getElementById('sprintHeaderPill');
+      pill.classList.remove('hidden');
+
+      const render = () => {
+        const m = Math.floor(sprintRemainingSec / 60);
+        const s = sprintRemainingSec % 60;
+        pill.textContent = `⏱ ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      };
+      render();
+      showToast(`Started ${mins}m sprint: ${title}`);
+
+      sprintTimerId = setInterval(() => {
+        sprintRemainingSec = Math.ceil((sprintEndAt - Date.now()) / 1000);
+        if (sprintRemainingSec <= 0) {
+          stopFocusSprint(false);
+          showToast(`Sprint complete: "${title}"!`);
+          return;
+        }
+        render();
+      }, 1000);
+    }
+
+    function stopFocusSprint(notify = true) {
+      if (sprintTimerId) {
+        clearInterval(sprintTimerId);
+        sprintTimerId = null;
+      }
+      document.getElementById('sprintHeaderPill').classList.add('hidden');
+      if (notify) showToast('Focus sprint stopped.');
+    }
+
+    // ==================== COCKPIT TASK MATCHER & .ICS EXPORT ====================
+    function addQuickTemplate(title, load, duration) {
+      state.tasks.push({ id: 'task_' + Date.now() + Math.floor(Math.random() * 99), title, load, duration, done: false });
+      persistTasks();
+      renderTaskBlueprint();
+      showToast(`Added "${title}" (${duration}h)`);
+    }
+
+    function addTaskItem() {
+      const input = document.getElementById('taskTitleInput');
+      const title = input.value.trim();
+      if (!title) { showToast('Enter a task title first.'); return; }
+      const load = document.getElementById('taskLoadSelect').value;
+      const duration = parseInt(document.getElementById('taskDurationSelect').value, 10);
+      state.tasks.push({ id: 'task_' + Date.now(), title, load, duration, done: false });
+      input.value = '';
+      persistTasks();
+      renderTaskBlueprint();
+    }
+
+    function toggleTaskDone(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      persistTasks();
+      renderTaskBlueprint();
+    }
+
+    function cycleTaskDuration(id) {
+      const t = state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.duration = (t.duration % 3) + 1;
+      persistTasks();
+      renderTaskBlueprint();
+    }
+
+    function removeTaskItem(id) {
+      state.tasks = state.tasks.filter(t => t.id !== id);
+      persistTasks();
+      renderTaskBlueprint();
+    }
+
+    function loadSampleTasks() {
+      state.tasks = [
+        { id: 's1', title: 'Deep Build / Core Project', load: 'deep', duration: 2, done: false },
+        { id: 's2', title: 'Study / Skill Prep', load: 'deep', duration: 1, done: false },
+        { id: 's3', title: 'Team Sync & Code Reviews', load: 'flow', duration: 1, done: false },
+        { id: 's4', title: 'Inbox Zero & Life Admin', load: 'admin', duration: 1, done: false }
+      ];
+      persistTasks();
+      renderTaskBlueprint();
+      showToast('Loaded sample day tasks.');
+    }
+
+    function computeMatchedSchedule(dayIdx) {
+      const dayEnergy = state.grid[dayIdx];
+      const occupied = Array(24).fill(false);
+      const skipBox = document.getElementById('matcherSkipPast');
+      const nowD = new Date();
+      if (skipBox && skipBox.checked && dayIdx === (nowD.getDay() + 6) % 7) {
+        for (let h = 0; h <= nowD.getHours(); h++) occupied[h] = true;
+      }
+      const rank = { deep: 3, flow: 2, admin: 1 };
+      const sorted = [...state.tasks].sort((a, b) => rank[b.load] - rank[a.load]);
+
+      const scheduled = [];
+      let pts = 0;
+
+      sorted.forEach(task => {
+        const dur = task.duration;
+        let bestStart = -1, bestScore = -999;
+
+        for (let start = 0; start <= 24 - dur; start++) {
+          let blocked = false, sumE = 0, hasSleep = false;
+          for (let off = 0; off < dur; off++) {
+            const h = start + off;
+            if (occupied[h]) blocked = true;
+            const e = dayEnergy[h];
+            if (e === 0) hasSleep = true;
+            sumE += e;
+          }
+          if (blocked) continue;
+          const avgE = sumE / dur;
+
+          let fit = 0;
+          if (hasSleep) fit = -50 + avgE;
+          else if (task.load === 'deep') fit = avgE * 10;
+          else if (task.load === 'flow') fit = avgE >= 2.5 ? (10 - Math.abs(3.2 - avgE)) * 5 : avgE * 3;
+          else fit = avgE >= 1.5 && avgE <= 2.7 ? 25 - Math.abs(2.0 - avgE) * 4 : (12 - avgE);
+
+          if (fit > bestScore) { bestScore = fit; bestStart = start; }
+        }
+
+        if (bestStart === -1) {
+          scheduled.push({ ...task, startHour: null, avgEnergy: 0, warning: 'No contiguous slot left today.', aligned: false });
+        } else {
+          let sumE = 0;
+          for (let off = 0; off < dur; off++) {
+            occupied[bestStart + off] = true;
+            sumE += dayEnergy[bestStart + off];
+          }
+          const avgE = sumE / dur;
+          let warning = '', aligned = true;
+          if (avgE < 1) { warning = 'Falls in Sleep / Rest hours.'; aligned = false; }
+          else if (task.load === 'deep' && avgE < 3.0) { warning = `Slump risk: Deep Focus in ${avgE.toFixed(1)}/4 energy window.`; aligned = false; }
+          else if (task.load === 'flow' && avgE < 2.2) { warning = `Low energy (${avgE.toFixed(1)}/4) for Flow task.`; aligned = false; }
+
+          pts += aligned ? 100 : 45;
+          scheduled.push({ ...task, startHour: bestStart, avgEnergy: avgE, warning, aligned });
+        }
+      });
+
+      scheduled.sort((a, b) => (a.startHour ?? 99) - (b.startHour ?? 99));
+      const alignmentPct = scheduled.length > 0 ? Math.round(pts / scheduled.length) : 100;
+      return { scheduled, alignmentPct, occupied };
+    }
+
+    function renderTaskBlueprint() {
+      const dayIdx = parseInt(document.getElementById('matcherTargetDay').value, 10);
+      document.getElementById('blueprintDayLabel').textContent = `${FULL_DAYS[dayIdx].toUpperCase()} ENERGY STRIP`;
+
+      const { scheduled, alignmentPct, occupied } = computeMatchedSchedule(dayIdx);
+      const scoreEl = document.getElementById('alignmentScoreDisplay');
+      scoreEl.textContent = `${alignmentPct}%`;
+      scoreEl.style.color = alignmentPct >= 80 ? 'var(--primary)' : alignmentPct >= 55 ? 'var(--amber)' : 'var(--crash)';
+
+      const dayEnergy = state.grid[dayIdx];
+      document.getElementById('dayTimelineStrip').innerHTML = dayEnergy.map((lvl, h) => `
+        <div class="timeline-slot" title="${formatHour(h)} · Energy ${lvl}/4${occupied[h] ? ' (Task scheduled)' : ''}">
+          <div class="timeline-bar lvl-${lvl}"></div>
+          <div class="timeline-task-dot" style="opacity:${occupied[h] ? '1' : '0.12'};"></div>
+        </div>
+      `).join('');
+
+      const doneCount = scheduled.filter(t => t.done).length;
+      document.getElementById('tasksDoneSummary').textContent = `${doneCount}/${scheduled.length} done`;
+
+      const heavyHrs = scheduled.filter(t => t.startHour !== null && t.load !== 'admin').reduce((a, t) => a + t.duration, 0);
+      const fatigueEl = document.getElementById('fatigueBanner');
+      if (heavyHrs >= 5) {
+        fatigueEl.textContent = `Recovery Tip: ${heavyHrs}h of heavy focus queued—take a 15m walk between blocks.`;
+        fatigueEl.classList.remove('hidden');
+      } else {
+        fatigueEl.classList.add('hidden');
+      }
+
+      const container = document.getElementById('blueprintTasksList');
+      if (scheduled.length === 0) {
+        container.innerHTML = `<p style="font-size:0.86rem; color:var(--text-muted);">No tasks queued yet. Tap a quick chip on the left to build today.</p>`;
+        return;
+      }
+
+      const loadLabels = {
+        deep: { text: 'Deep Focus', cls: 'badge-primary' },
+        flow: { text: 'Steady Flow', cls: 'badge-amber' },
+        admin: { text: 'Light Admin', cls: 'badge-primary' }
+      };
+
+      container.innerHTML = scheduled.map(item => {
+        const timeStr = item.startHour !== null ? `${formatHour(item.startHour)} – ${formatHour((item.startHour + item.duration) % 24)}` : 'Unscheduled';
+        const badge = loadLabels[item.load] || loadLabels.flow;
+        return `
+          <div class="task-row ${item.warning ? 'warn-mismatch' : ''} ${item.done ? 'task-done' : ''}">
+            <div style="display:flex; align-items:flex-start; gap:0.65rem; flex:1; min-width:200px;">
+              <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleTaskDone('${item.id}')"
+                     style="width:18px; height:18px; margin-top:0.2rem; accent-color:var(--primary); cursor:pointer;" />
+              <div style="flex:1;">
+                <div style="display:flex; align-items:center; gap:0.42rem; flex-wrap:wrap; margin-bottom:0.22rem;">
+                  <span class="mono" style="font-size:0.81rem; font-weight:700; color:var(--primary);">${timeStr}</span>
+                  <span class="badge ${badge.cls}">${badge.text}</span>
+                  <button type="button" class="badge badge-amber" style="border:none; cursor:pointer;" onclick="cycleTaskDuration('${item.id}')" title="Change duration">${item.duration}h ↻</button>
+                </div>
+                <div class="task-title-text" style="font-weight:700; font-size:0.91rem;">${escapeHtml(item.title)}</div>
+                ${item.warning ? `<div style="font-size:0.77rem; font-weight:600; color:var(--crash); margin-top:0.2rem;">⚠ ${escapeHtml(item.warning)}</div>` : ''}
+              </div>
+            </div>
+            <div style="display:flex; gap:0.35rem; align-items:center;">
+              <button class="btn btn-outline btn-sm" onclick="startTaskSprintById('${item.id}', 25)">⏱ 25m</button>
+              <button class="btn btn-ghost btn-sm" onclick="removeTaskItem('${item.id}')">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportScheduleICS() {
+      const dayIdx = parseInt(document.getElementById('matcherTargetDay').value, 10);
+      const { scheduled } = computeMatchedSchedule(dayIdx);
+      const valid = scheduled.filter(s => s.startHour !== null);
+      if (!valid.length) { showToast('No scheduled tasks to export.'); return; }
+
+      const now = new Date();
+      const curIdx = (now.getDay() + 6) % 7;
+      const targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + ((dayIdx - curIdx + 7) % 7));
+      const pad2 = n => String(n).padStart(2, '0');
+      const icsEsc = v => String(v).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+      const stampUTC = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+      const fmtICS = (d, h) => `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}T${pad2(h)}0000`;
+
+      const events = valid.map(item => {
+        const endDate = new Date(targetDate);
+        const rawEnd = item.startHour + item.duration;
+        if (rawEnd >= 24) endDate.setDate(endDate.getDate() + 1);
+        return [
+          'BEGIN:VEVENT', `UID:${item.id}@circapeak.local`, `DTSTAMP:${stampUTC}`,
+          `DTSTART:${fmtICS(targetDate, item.startHour)}`, `DTEND:${fmtICS(endDate, rawEnd % 24)}`,
+          `SUMMARY:${icsEsc(item.title)} [${item.load.toUpperCase()}]`,
+          `DESCRIPTION:CircaPeak Energy Alignment ${item.avgEnergy.toFixed(1)}/4`, 'END:VEVENT'
+        ].join('\r\n');
+      }).join('\r\n');
+
+      const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//CircaPeak//EN\r\n${events}\r\nEND:VCALENDAR`;
+      const fileName = `circapeak-${FULL_DAYS[dayIdx].toLowerCase()}.ics`;
+      // Downloads are blocked inside some viewers, so the calendar text is copied as well.
+      try {
+        const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }));
+        const a = document.createElement('a');
+        a.href = url; a.download = fileName; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } catch (e) {}
+      copyText(ics, `Calendar text copied. Paste it into a file named ${fileName} to import.`, `Save this as ${fileName}, then import it into your calendar`);
+    }
+
+    function copyScheduleBlueprint() {
+      const dayIdx = parseInt(document.getElementById('matcherTargetDay').value, 10);
+      const { scheduled, alignmentPct } = computeMatchedSchedule(dayIdx);
+      const lines = [
+        `CircaPeak — ${FULL_DAYS[dayIdx]} (${alignmentPct}% Aligned)`,
+        ...scheduled.map(i => `• [${i.startHour !== null ? `${formatHour(i.startHour)}-${formatHour(i.startHour + i.duration)}` : 'Unscheduled'}] ${i.title}`)
+      ];
+      copyText(lines.join('\n'), 'Schedule copied!', 'Select all and copy your schedule');
+    }
+
+    // ==================== WEEKLY HEATMAP, ANALYTICS & CURVE ====================
+    function analyzeCircadianRhythm() {
+      const hourlyAll = Array(24).fill(0), hourlyWeekday = Array(24).fill(0), hourlyWeekend = Array(24).fill(0);
+      for (let h = 0; h < 24; h++) {
+        let sAll = 0, sWd = 0, sWe = 0;
+        for (let d = 0; d < 7; d++) {
+          const v = state.grid[d][h];
+          sAll += v; if (d < 5) sWd += v; else sWe += v;
+        }
+        hourlyAll[h] = sAll / 7; hourlyWeekday[h] = sWd / 5; hourlyWeekend[h] = sWe / 2;
+      }
+
+      let bestStart = 9, bestSum = -1;
+      for (let h = 0; h < 24; h++) {
+        const s = hourlyAll[h] + hourlyAll[(h + 1) % 24] + hourlyAll[(h + 2) % 24];
+        if (s > bestSum) { bestSum = s; bestStart = h; }
+      }
+      const goldenHours = [bestStart, (bestStart + 1) % 24, (bestStart + 2) % 24];
+      const dayScores = DAYS.map((day, idx) => ({ day, score: goldenHours.reduce((a, h) => a + state.grid[idx][h], 0) })).sort((a, b) => b.score - a.score);
+      const strongestDays = dayScores.slice(0, 2).map(x => x.day).join(', ');
+
+      let flowStart = 16, bestFlow = -1;
+      for (let h = 0; h < 24; h++) {
+        const h2 = (h + 1) % 24;
+        if (goldenHours.includes(h) || goldenHours.includes(h2)) continue;
+        const s = hourlyAll[h] + hourlyAll[h2];
+        if (s > bestFlow) { bestFlow = s; flowStart = h; }
+      }
+
+      let crashHour = 14, low = 99;
+      for (let h = 0; h < 24; h++) {
+        if (hourlyAll[h] > 0.35 && hourlyAll[h] < low) { low = hourlyAll[h]; crashHour = h; }
+      }
+
+      let diffSum = 0;
+      for (let h = 0; h < 24; h++) diffSum += Math.abs(hourlyWeekday[h] - hourlyWeekend[h]);
+      const avgDiff = diffSum / 24;
+      const consistencyPct = Math.max(0, Math.min(100, Math.round((1 - avgDiff / 2.2) * 100)));
+
+      return { hourlyAll, hourlyWeekday, hourlyWeekend, goldenStart: bestStart, goldenHours, strongestDays, flowStart, crashHour, consistencyPct, driftHours: (avgDiff * 2.4).toFixed(1) };
+    }
+
+    function pushUndoSnapshot() {
+      state.undoStack.push(state.grid.map(r => [...r]));
+      if (state.undoStack.length > 25) state.undoStack.shift();
+      document.getElementById('undoBtn').disabled = state.undoStack.length === 0;
+    }
+
+    function undoHeatmapEdit() {
+      if (!state.undoStack.length) return;
+      state.grid = state.undoStack.pop();
+      document.getElementById('undoBtn').disabled = state.undoStack.length === 0;
+      persistActiveState();
+      renderStudio();
+      showToast('Undid last edit.');
+    }
+
+    function renderBrushToolbar() {
+      document.getElementById('brushButtonsContainer').innerHTML = ENERGY_LEVELS.map(item => `
+        <button type="button" class="brush-btn ${state.activeBrush === item.level ? 'selected' : ''}" onclick="selectBrush(${item.level})">
+          <span class="swatch-dot" style="background:${item.swatch};"></span>
+          <span>${item.name}</span>
+          <span class="kbd-hint">${item.short}</span>
+        </button>
+      `).join('');
+      const activeObj = ENERGY_LEVELS.find(e => e.level === state.activeBrush) || ENERGY_LEVELS[0];
+      document.getElementById('activeBrushLabel').textContent = `${activeObj.name} (${activeObj.short})`;
+    }
+
+    function selectBrush(level) {
+      state.activeBrush = level;
+      state.tapCycleMode = false;
+      document.getElementById('tapCycleToggleBtn').textContent = 'Mode: Paint Brush';
+      renderBrushToolbar();
+    }
+
+    function toggleTapCycleMode() {
+      state.tapCycleMode = !state.tapCycleMode;
+      document.getElementById('tapCycleToggleBtn').textContent = state.tapCycleMode ? 'Mode: Tap-to-Cycle' : 'Mode: Paint Brush';
+    }
+
+    function setHeatmapPeriod(period) {
+      state.heatmapPeriod = period;
+      document.querySelectorAll('.period-pill').forEach(p => p.classList.toggle('active', p.dataset.period === period));
+      renderStudio();
+    }
+
+    function paintCell(d, h, cycle) {
+      state.grid[d][h] = cycle ? (state.grid[d][h] + 1) % 5 : state.activeBrush;
+      renderStudio();
+    }
+
+    function paintHourColumnWeekdays(h) {
+      pushUndoSnapshot();
+      for (let d = 0; d < 5; d++) state.grid[d][h] = state.activeBrush;
+      persistActiveState();
+      renderStudio();
+      showToast(`Painted ${formatHour(h)} Mon–Fri.`);
+    }
+
+    function copyMondayToWeekdays() {
+      pushUndoSnapshot();
+      for (let d = 1; d < 5; d++) state.grid[d] = [...state.grid[0]];
+      persistActiveState();
+      renderStudio();
+      showToast('Copied Mon → Tue–Fri.');
+    }
+
+    function renderStudio() {
+      const stats = analyzeCircadianRhythm();
+      const nowHour = new Date().getHours();
+
+      document.getElementById('insightGoldenWindow').textContent = `${formatHour(stats.goldenStart)} – ${formatHour(stats.goldenStart + 3)}`;
+      document.getElementById('insightGoldenMeta').textContent = `Strongest: ${stats.strongestDays}`;
+      document.getElementById('insightFlowWindow').textContent = `${formatHour(stats.flowStart)} – ${formatHour(stats.flowStart + 2)}`;
+      document.getElementById('insightCrashWindow').textContent = `${formatHour(stats.crashHour)} – ${formatHour(stats.crashHour + 1)}`;
+      document.getElementById('insightConsistency').textContent = `${stats.consistencyPct}% Aligned`;
+      document.getElementById('insightConsistencyMeta').textContent = `Weekend drift: ${stats.driftHours}h`;
+
+      const [startH, endH] = PERIOD_RANGES[state.heatmapPeriod] || [0, 23];
+      const table = document.getElementById('heatmapTable');
+      table.style.minWidth = state.heatmapPeriod === 'all' ? '720px' : '440px';
+
+      let thead = '<thead><tr><th class="day-col">Day</th>';
+      for (let h = startH; h <= endH; h++) {
+        thead += `<th class="${stats.goldenHours.includes(h) ? 'golden-hour-hdr' : ''} ${h === nowHour ? 'now-hour-hdr' : ''}" onclick="paintHourColumnWeekdays(${h})">${String(h).padStart(2, '0')}</th>`;
+      }
+      thead += '<th class="avg-col">Avg</th></tr></thead>';
+
+      let tbody = '<tbody>';
+      for (let d = 0; d < 7; d++) {
+        let sum = 0;
+        for (let h = 0; h < 24; h++) sum += state.grid[d][h];
+        tbody += `<tr><td class="day-label">${DAYS[d]}</td>`;
+        for (let h = startH; h <= endH; h++) {
+          const val = state.grid[d][h];
+          tbody += `<td class="heat-cell lvl-${val}" data-d="${d}" data-h="${h}">${val}</td>`;
+        }
+        tbody += `<td class="avg-cell">${(sum / 24).toFixed(1)}</td></tr>`;
+      }
+      table.innerHTML = thead + tbody + '</tbody>';
+
+      table.querySelectorAll('.heat-cell').forEach(cell => {
+        cell.addEventListener('pointerdown', e => {
+          e.preventDefault();
+          pushUndoSnapshot();
+          const d = +cell.dataset.d, h = +cell.dataset.h;
+          if (state.tapCycleMode) { paintCell(d, h, true); persistActiveState(); }
+          else { state.isPainting = true; paintCell(d, h, false); }
+        });
+        cell.addEventListener('pointerenter', () => {
+          if (state.isPainting && !state.tapCycleMode) paintCell(+cell.dataset.d, +cell.dataset.h, false);
+        });
+      });
+
+      renderCircadianCurve(stats);
+    }
+
+    function buildSmoothSplinePath(points) {
+      if (points.length < 2) return '';
+      let d = `M ${points[0].x.toFixed(1)},${points[0].y.toFixed(1)}`;
+      for (let i = 0; i < points.length - 1; i++) {
+        const p0 = points[Math.max(0, i - 1)], p1 = points[i], p2 = points[i + 1], p3 = points[Math.min(points.length - 1, i + 2)];
+        d += ` C ${(p1.x + (p2.x - p0.x) / 6).toFixed(1)},${(p1.y + (p2.y - p0.y) / 6).toFixed(1)} ${(p2.x - (p3.x - p1.x) / 6).toFixed(1)},${(p2.y - (p3.y - p1.y) / 6).toFixed(1)} ${p2.x.toFixed(1)},${p2.y.toFixed(1)}`;
+      }
+      return d;
+    }
+
+    function toggleCurveCompare() {
+      state.compareWeekend = !state.compareWeekend;
+      document.getElementById('curveCompareBtn').textContent = `Weekday vs. Weekend: ${state.compareWeekend ? 'ON' : 'OFF'}`;
+      renderCircadianCurve();
+    }
+
+    function renderCircadianCurve(precomputed) {
+      const stats = precomputed || analyzeCircadianRhythm();
+      const container = document.getElementById('circadianCurveContainer');
+      const tooltip = document.getElementById('curveTooltip');
+      const W = 840, H = 230, padL = 40, padR = 20, padT = 24, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xFor = h => padL + (h / 23) * plotW;
+      const yFor = v => padT + plotH - (v / 4) * plotH;
+
+      const mainPath = buildSmoothSplinePath(stats.hourlyAll.map((v, h) => ({ x: xFor(h), y: yFor(v) })));
+      const areaPath = `${mainPath} L ${xFor(23).toFixed(1)},${yFor(0).toFixed(1)} L ${xFor(0).toFixed(1)},${yFor(0).toFixed(1)} Z`;
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:580px; height:auto; display:block;">`;
+      for (let lvl = 0; lvl <= 4; lvl++) {
+        const y = yFor(lvl);
+        svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--border)" stroke-width="1" />`;
+        svg += `<text x="${padL - 8}" y="${y + 4}" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--text-muted)" text-anchor="end">${lvl}</text>`;
+      }
+      stats.goldenHours.forEach(gh => {
+        svg += `<rect x="${Math.max(padL, xFor(gh) - plotW / 46)}" y="${padT}" width="${plotW / 23}" height="${plotH}" fill="var(--amber)" fill-opacity="0.16" />`;
+      });
+      svg += `<path d="${areaPath}" fill="var(--primary)" fill-opacity="0.13" />`;
+      svg += `<path d="${mainPath}" fill="none" stroke="var(--primary)" stroke-width="2.6" stroke-linecap="round" />`;
+
+      if (state.compareWeekend) {
+        svg += `<path d="${buildSmoothSplinePath(stats.hourlyWeekday.map((v, h) => ({ x: xFor(h), y: yFor(v) })))}" fill="none" stroke="var(--amber)" stroke-width="2" stroke-dasharray="5 3" />`;
+        svg += `<path d="${buildSmoothSplinePath(stats.hourlyWeekend.map((v, h) => ({ x: xFor(h), y: yFor(v) })))}" fill="none" stroke="var(--crash)" stroke-width="2" stroke-dasharray="2 3" />`;
+      }
+
+      for (let h = 0; h < 24; h++) {
+        svg += `<circle class="curve-pt" data-h="${h}" cx="${xFor(h)}" cy="${yFor(stats.hourlyAll[h])}" r="4.5" fill="var(--primary)" style="cursor:pointer;" />`;
+        if (h % 2 === 0) svg += `<text x="${xFor(h)}" y="${H - 10}" font-family="JetBrains Mono, monospace" font-size="10" fill="var(--text-muted)" text-anchor="middle">${String(h).padStart(2, '0')}:00</text>`;
+      }
+      container.innerHTML = svg + '</svg>';
+
+      container.querySelectorAll('.curve-pt').forEach(pt => {
+        const show = () => {
+          const h = +pt.dataset.h;
+          tooltip.innerHTML = `<div class="mono" style="font-weight:700;color:var(--primary);">${formatHour(h)}</div><div>Score: <strong>${stats.hourlyAll[h].toFixed(2)}/4</strong></div>`;
+          const shell = document.getElementById('curveShell').getBoundingClientRect();
+          const pr = pt.getBoundingClientRect();
+          tooltip.style.left = `${Math.min(shell.width - 130, Math.max(8, pr.left - shell.left - 40))}px`;
+          tooltip.style.top = `${Math.max(4, pr.top - shell.top - 52)}px`;
+          tooltip.classList.remove('hidden');
+        };
+        pt.addEventListener('pointerenter', show);
+        pt.addEventListener('click', show);
+      });
+      container.addEventListener('pointerleave', () => tooltip.classList.add('hidden'));
+    }
+
+    // ==================== SAVED PROFILES VAULT ====================
+    function getSavedProfiles() {
+      try { return JSON.parse(LS.get(STORAGE_KEYS.PROFILES) || '[]'); } catch { return []; }
+    }
+    function updateSavedProfileCount() {
+      document.getElementById('profileCountBadge').textContent = getSavedProfiles().length;
+    }
+
+    function saveCurrentProfile() {
+      const list = getSavedProfiles();
+      const stats = analyzeCircadianRhythm();
+      const label = `${state.vibe.toUpperCase()} · Wake ${formatHour(state.wakeHour)}`;
+      list.unshift({
+        id: 'prof_' + Date.now(),
+        savedAt: new Date().toLocaleDateString(),
+        profileName: label,
+        wakeHour: state.wakeHour,
+        sleepHour: state.sleepHour,
+        caffeine: state.caffeine,
+        vibe: state.vibe,
+        gym: state.gym,
+        goldenLabel: `${formatHour(stats.goldenStart)} – ${formatHour(stats.goldenStart + 3)}`,
+        grid: JSON.parse(JSON.stringify(state.grid))
+      });
+      LS.set(STORAGE_KEYS.PROFILES, JSON.stringify(list));
+      updateSavedProfileCount();
+      renderSavedProfiles();
+      showToast(`Saved "${label}".`);
+    }
+
+    function renderSavedProfiles() {
+      const grid = document.getElementById('savedProfilesGrid');
+      const list = getSavedProfiles();
+      if (!list.length) {
+        grid.innerHTML = `<p style="font-size:0.84rem; color:var(--text-muted);">No saved profiles yet. Click <strong>Save Profile</strong> above to store your current rhythm.</p>`;
+        return;
+      }
+      grid.innerHTML = list.map((p, idx) => `
+        <div class="bio-tile" style="display:flex; flex-direction:column; justify-content:space-between; gap:0.65rem;">
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--text-muted);">
+              <span>${escapeHtml(p.savedAt || '')}</span>
+              <span class="mono" style="color:var(--amber);">Peak ${escapeHtml(p.goldenLabel || '')}</span>
+            </div>
+            <div style="font-weight:700; margin-top:0.25rem;">${escapeHtml(p.profileName)}</div>
+          </div>
+          <div style="display:flex; gap:0.4rem;">
+            <button class="btn btn-primary btn-sm" onclick="loadSavedProfile(${idx})">Load</button>
+            <button class="btn btn-ghost btn-sm" onclick="deleteSavedProfile(${idx})">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadSavedProfile(idx) {
+      const item = getSavedProfiles()[idx];
+      if (!item) return;
+      state.wakeHour = item.wakeHour ?? 7;
+      state.sleepHour = item.sleepHour ?? 23;
+      state.caffeine = item.caffeine || '13';
+      state.vibe = item.vibe || 'ship';
+      state.gym = item.gym || 'evening';
+      state.grid = JSON.parse(JSON.stringify(item.grid));
+      syncLandingUI();
+      persistActiveState();
+      renderStudio();
+      showToast(`Loaded "${item.profileName}".`);
+    }
+
+    function deleteSavedProfile(idx) {
+      const list = getSavedProfiles();
+      list.splice(idx, 1);
+      LS.set(STORAGE_KEYS.PROFILES, JSON.stringify(list));
+      updateSavedProfileCount();
+      renderSavedProfiles();
+    }
+
+    function exportProfilesJSON() {
+      const url = URL.createObjectURL(new Blob([JSON.stringify({ profiles: getSavedProfiles() }, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = 'circapeak-backup.json'; a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported JSON backup.');
+    }
+
+    function importProfilesJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.profiles)) {
+            LS.set(STORAGE_KEYS.PROFILES, JSON.stringify(data.profiles));
+            updateSavedProfileCount();
+            renderSavedProfiles();
+            showToast(`Imported ${data.profiles.length} profile(s)!`);
+          }
+        } catch { showToast('Invalid JSON file.'); }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // Copies text; when the clipboard is blocked, shows it in a box to select and copy by hand.
+    function copyText(text, okMsg, label) {
+      const panel = document.getElementById('exportPanel'), ta = document.getElementById('exportPanelText');
+      const fail = () => {
+        document.getElementById('exportPanelLabel').textContent = label || 'Select all and copy';
+        ta.value = text; panel.classList.remove('hidden'); ta.focus(); ta.select();
+        showToast('Copy was blocked here. Select the text below and copy it.');
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => { panel.classList.add('hidden'); showToast(okMsg); }, fail);
+      } else fail();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // ==================== RESPONSIVE AURORA CANVAS ====================
+    function initChronoCanvas() {
+      const canvas = document.getElementById('chronoCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const stage = document.getElementById('view-landing');
+      let w = 0, h = 0, dpr = 1, time = 0;
+      const ptr = { x: 0.5, y: 0.5, active: false }, sPtr = { x: 0.5, y: 0.5 };
+
+      const PALETTES = {
+        ship: ['#00E5C3', '#7C5CFF', '#FFB020'],
+        study: ['#38BDF8', '#7C5CFF', '#00E5C3'],
+        collab: ['#FFB020', '#00E5C3', '#FF5C77'],
+        chill: ['#2EB89E', '#38BDF8', '#A78BFA']
+      };
+
+      const pts = Array.from({ length: 38 }, () => ({
+        x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2,
+        vx: (Math.random() - 0.5) * 0.00035, vy: (Math.random() - 0.5) * 0.00035, p: Math.random() * Math.PI * 2
+      }));
+
+      const resize = () => {
+        const rect = stage.getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = rect.width || window.innerWidth; h = rect.height || window.innerHeight;
+        canvas.width = Math.floor(w * dpr); canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+
+      stage.addEventListener('pointermove', e => {
+        const r = stage.getBoundingClientRect();
+        ptr.x = (e.clientX - r.left) / Math.max(1, r.width);
+        ptr.y = (e.clientY - r.top) / Math.max(1, r.height);
+        ptr.active = true;
+      });
+      stage.addEventListener('pointerleave', () => { ptr.active = false; });
+      window.addEventListener('resize', resize);
+      resize();
+
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const draw = () => {
+        if (!stage.classList.contains('hidden')) {
+          ctx.clearRect(0, 0, w, h);
+          sPtr.x += (ptr.x - sPtr.x) * 0.05; sPtr.y += (ptr.y - sPtr.y) * 0.05;
+          const pal = PALETTES[state.vibe] || PALETTES.ship;
+          const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+          [
+            { c: pal[0], amp: 42, f: 0.004, sp: 0.9, y: 0.32, a: isDark ? 0.34 : 0.22 },
+            { c: pal[1], amp: 52, f: 0.003, sp: -0.65, y: 0.52, a: isDark ? 0.28 : 0.18 },
+            { c: pal[2], amp: 32, f: 0.0055, sp: 1.1, y: 0.72, a: isDark ? 0.24 : 0.16 }
+          ].forEach(wv => {
+            ctx.beginPath();
+            const by = h * wv.y + (sPtr.y - 0.5) * 26;
+            for (let x = 0; x <= w; x += 14) {
+              const dist = Math.abs(x / w - sPtr.x);
+              const rip = ptr.active ? Math.exp(-dist * 5) * 20 : 0;
+              const y = by + Math.sin(x * wv.f + time * wv.sp) * (wv.amp + rip);
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = wv.c; ctx.globalAlpha = wv.a; ctx.lineWidth = 2; ctx.stroke();
+          });
+
+          pts.forEach((p, idx) => {
+            if (!reduce) { p.x = (p.x + p.vx + 1) % 1; p.y = (p.y + p.vy + 1) % 1; }
+            ctx.beginPath();
+            ctx.arc(p.x * w + (sPtr.x - 0.5) * 20, p.y * h + (sPtr.y - 0.5) * 20, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = pal[idx % pal.length];
+            ctx.globalAlpha = (0.4 + 0.4 * Math.sin(time * 1.4 + p.p)) * (isDark ? 0.7 : 0.45);
+            ctx.fill();
+          });
+          ctx.globalAlpha = 1;
+        }
+        if (!reduce) time += 0.015;
+        requestAnimationFrame(draw);
+      };
+      requestAnimationFrame(draw);
+    }
+
+    init();
+    initChronoCanvas();
+  </script>
+</div>
+
+</body></html>
